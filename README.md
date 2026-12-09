@@ -37,7 +37,7 @@ https://podkop.net/
 
 Для установки и обновления достаточно выполнить один скрипт:
 ```
-sh <(wget -O - https://raw.githubusercontent.com/itdoginfo/podkop/refs/heads/main/install.sh)
+sh <(wget -O - https://raw.githubusercontent.com/faustyu1/podkop/refs/heads/main/install.sh)
 ```
 
 Часть возможностей Podkop (например, ссылки с транспортом xhttp и резервные ссылки в URLTest) работает только с альтернативной сборкой sing-box — [podkop-engine](https://github.com/FiyeroT/podkop-engine) версии r11 или новее. С обычным sing-box эти возможности недоступны, остальное работает как раньше.
@@ -48,6 +48,22 @@ wget -O - https://mirror.podkop.net/urjw/scripts/bootstrap.sh | sh
 ```
 
 Обратите внимание: альтернативный скрипт отправляет на сервер телеметрию — модель роутера, список установленных пакетов, разметку флеш-памяти, объём оперативной памяти и статусы шагов установки. Эти данные используются для улучшения скрипта и исправления ошибок установки.
+
+## О форке и поддержке HWID-подписок
+
+Этот репозиторий является форком [itdoginfo/podkop](https://github.com/itdoginfo/podkop) с добавленной поддержкой подписок прокси и заголовков HWID (совместимо с панелями Remnawave, Marzban, 3x-ui и др.).
+
+### Возможности подписок
+- Новый тип конфигурации прокси: `proxy_config_type 'subscription'`.
+- Поддерживаемые форматы ответа подписки: Base64 / URL-safe Base64, обычный список URI (`vless://`, `ss://`, `trojan://`, `hy2://`, `hysteria2://`, `socks4/5://`) и `sing-box` JSON.
+- Режимы работы: `urltest` (автовыбор самого быстрого узла + ручное переключение) и `selector` (ручной выбор).
+- Передача HWID-заголовков при запросе подписки:
+  - `User-Agent`: `sing-box/<version>` (или пользовательское значение, например `Happ/3.7.0`)
+  - `x-hwid`: стабильный идентификатор роутера (MD5 от MAC-адреса и модели) или пользовательский `subscription_hwid`
+  - `x-device-os`: `OpenWrt Linux`
+  - `x-ver-os`: версия OpenWrt / ядра Linux
+  - `x-device-model`: модель устройства из `/tmp/sysinfo/model`
+- Локальное кэширование в `/etc/podkop/subscriptions` с резервным использованием кэша при недоступности сервера подписки и автообновлением по cron (`podkop subscription_update`).
 
 ## Будущее
 Планы развития проекта в настоящее время не публикуются в виде открытого roadmap. Обсуждение направлений и задач разработки ведётся авторами и контрибьюторами.

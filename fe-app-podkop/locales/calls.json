@@ -627,8 +627,8 @@
       "src/podkop/tabs/diagnostic/initController.ts:274",
       "src/podkop/tabs/diagnostic/initController.ts:311",
       "src/podkop/tabs/diagnostic/initController.ts:315",
-      "src/podkop/tabs/diagnostic/initController.ts:366",
-      "src/podkop/tabs/diagnostic/initController.ts:370"
+      "src/podkop/tabs/diagnostic/initController.ts:362",
+      "src/podkop/tabs/diagnostic/initController.ts:366"
     ]
   },
   {
@@ -1607,8 +1607,8 @@
     ]
   },
   {
-    "call": "Sing-box version is compatible (newer than 1.12.4)",
-    "key": "Sing-box version is compatible (newer than 1.12.4)",
+    "call": "Sing-box version is compatible (1.14.0 or newer)",
+    "key": "Sing-box version is compatible (1.14.0 or newer)",
     "places": [
       "src/podkop/tabs/diagnostic/checks/runSingBoxCheck.ts:67"
     ]
@@ -1865,7 +1865,7 @@
       "src/podkop/tabs/diagnostic/initController.ts:49",
       "src/podkop/tabs/diagnostic/initController.ts:50",
       "src/podkop/tabs/diagnostic/initController.ts:51",
-      "src/podkop/tabs/diagnostic/initController.ts:509",
+      "src/podkop/tabs/diagnostic/initController.ts:505",
       "src/podkop/tabs/diagnostic/helpers/getPodkopVersionRow.ts:7"
     ]
   },

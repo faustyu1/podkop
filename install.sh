@@ -2,6 +2,8 @@
 # shellcheck shell=dash
 
 REPO="https://api.github.com/repos/faustyu1/podkop/releases/latest"
+ENGINE_REPO="https://api.github.com/repos/podkop-net/podkop-engine/releases/latest"
+SING_BOX_REQUIRED_VERSION="1.14.0"
 DOWNLOAD_DIR="/tmp/podkop"
 COUNT=3
 
@@ -61,6 +63,14 @@ pkg_install() {
     fi
 }
 
+get_pkg_arch() {
+    if [ "$PKG_IS_APK" -eq 1 ]; then
+        apk --print-arch
+    else
+        opkg print-architecture | awk '/^arch / && $2 != "all" && $2 != "noarch" {arch=$2} END {print arch}'
+    fi
+}
+
 update_config() {
     printf "\033[48;5;196m\033[1m╔══════════════════════════════════════════════════════════════════════╗\033[0m\n"
     printf "\033[48;5;196m\033[1m║ ! Обнаружена старая версия podkop.                                   ║\033[0m\n"
@@ -102,11 +112,12 @@ update_config() {
 
 main() {
     check_system
-    sing_box
 
     /usr/sbin/ntpd -q -p 194.190.168.1 -p 216.239.35.0 -p 216.239.35.4 -p 162.159.200.1 -p 162.159.200.123
 
     pkg_list_update || { echo "Packages list update failed"; exit 1; }
+
+    sing_box
 
     if [ -f "/etc/init.d/podkop" ]; then
         msg "Podkop is already installed. Upgrading..."
@@ -296,19 +307,93 @@ check_system() {
 }
 
 sing_box() {
-    if ! pkg_is_installed "^sing-box"; then
-        return
+    local pkg_ext pkgarch pe_flavor engine_json engine_tag tag_no_v expected_sb_ver
+    local current_full="" current_base="" pe_asset pe_url pe_filename pe_filepath attempt
+
+    if [ "$PKG_IS_APK" -eq 1 ]; then
+        pkg_ext="apk"
+    else
+        pkg_ext="ipk"
     fi
 
-    sing_box_version=$(sing-box version | head -n 1 | awk '{print $3}')
-    required_version="1.12.4"
-
-    if [ "$(printf '%s\n%s\n' "$sing_box_version" "$required_version" | sort -V | head -n 1)" != "$required_version" ]; then
-        msg "sing-box version $sing_box_version is older than the required version $required_version."
-        msg "Removing old version..."
-        service podkop stop
-        pkg_remove sing-box
+    pkgarch=$(get_pkg_arch)
+    pe_flavor="${PODKOP_ENGINE_FLAVOR:-}"
+    if [ -z "$pe_flavor" ]; then
+        if pkg_is_installed "podkop-engine-full"; then
+            pe_flavor="podkop-engine-full"
+        else
+            pe_flavor="podkop-engine"
+        fi
     fi
+
+    if command -v sing-box >/dev/null 2>&1; then
+        current_full=$(sing-box version 2>/dev/null | head -n 1 | awk '{print $3}')
+        current_base="${current_full#v}"
+        current_base="${current_base%%-*}"
+    fi
+
+    msg "Checking latest sing-box 1.14+ (podkop-engine) release..."
+    engine_json=$(wget -qO- "$ENGINE_REPO" || true)
+    engine_tag=$(printf '%s' "$engine_json" | sed -n 's/.*"tag_name":"\([^"]*\)".*/\1/p' | head -n 1)
+
+    if [ -n "$engine_tag" ]; then
+        tag_no_v="${engine_tag#v}"
+        expected_sb_ver=$(printf '%s' "$tag_no_v" | sed 's/-/-pdk-/')
+        if [ -n "$current_full" ] && [ "$current_full" = "$expected_sb_ver" ]; then
+            msg "sing-box $current_full (podkop-engine) is already up to date."
+            return 0
+        fi
+    fi
+
+    if [ -n "$engine_json" ] && [ -n "$pkgarch" ]; then
+        pe_asset=$(
+            printf '%s' "$engine_json" | tr '{' '\n' \
+                | sed -n "s|.*\"url\":\"\([^\"]*/releases/assets/[0-9]*\)\".*\"name\":\"\(${pe_flavor}_[^\"_]*_openwrt_${pkgarch}\.${pkg_ext}\)\".*|\1 \2|p" \
+                | head -n 1
+        )
+    fi
+
+    if [ -n "$pe_asset" ]; then
+        pe_url="${pe_asset%% *}"
+        pe_filename="${pe_asset#* }"
+        pe_filepath="$DOWNLOAD_DIR/$pe_filename"
+
+        attempt=0
+        while [ "$attempt" -lt "$COUNT" ]; do
+            msg "Downloading $pe_filename (attempt $((attempt + 1))/$COUNT)..."
+            if wget -q --header="Accept: application/octet-stream" -O "$pe_filepath" "$pe_url" && [ -s "$pe_filepath" ]; then
+                msg "$pe_filename successfully downloaded."
+                break
+            fi
+            rm -f "$pe_filepath"
+            attempt=$((attempt + 1))
+        done
+
+        if [ -s "$pe_filepath" ]; then
+            if [ "$PKG_IS_APK" -eq 1 ]; then
+                pkg_install "$pe_filepath"
+            else
+                if [ -x /etc/init.d/podkop ]; then
+                    service podkop stop 2>/dev/null || true
+                fi
+                if pkg_is_installed "^sing-box"; then
+                    opkg remove --force-depends sing-box sing-box-tiny 2>/dev/null || true
+                fi
+                pkg_install "$pe_filepath"
+            fi
+            rm -f "$pe_filepath"
+            return 0
+        fi
+        msg "Failed to download $pe_filename after $COUNT attempts."
+    fi
+
+    if [ -n "$current_base" ] && [ "$(printf '%s\n%s\n' "$current_base" "$SING_BOX_REQUIRED_VERSION" | sort -V | head -n 1)" = "$SING_BOX_REQUIRED_VERSION" ]; then
+        msg "Keeping installed sing-box $current_full (>= $SING_BOX_REQUIRED_VERSION)."
+        return 0
+    fi
+
+    msg "Error: sing-box >= $SING_BOX_REQUIRED_VERSION is required and podkop-engine package could not be installed for architecture '${pkgarch:-unknown}'."
+    exit 1
 }
 
 main

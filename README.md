@@ -64,6 +64,7 @@ wget -O - https://mirror.podkop.net/urjw/scripts/bootstrap.sh | sh
   - `x-ver-os`: версия OpenWrt / ядра Linux
   - `x-device-model`: модель устройства из `/tmp/sysinfo/model`
 - Локальное кэширование в `/etc/podkop/subscriptions` с резервным использованием кэша при недоступности сервера подписки и автообновлением по cron (`podkop subscription_update`).
+- Автоматическая установка и обновление `sing-box 1.14.x+` (через `podkop-engine`) в скрипте `install.sh` — полная совместимость с современными версиями Xray (26.x+) и xhttp.
 
 ## Будущее
 Планы развития проекта в настоящее время не публикуются в виде открытого roadmap. Обсуждение направлений и задач разработки ведётся авторами и контрибьюторами.

@@ -38,8 +38,10 @@ config_load "$PODKOP_CONFIG"
 check_requirements() {
     log "Check Requirements"
 
-    local sing_box_version jq_version coreutils_base64_version
+    local sing_box_version sing_box_base_version jq_version coreutils_base64_version
     sing_box_version="$(sing-box version | head -n1 | awk '{print $3}')"
+    sing_box_base_version="${sing_box_version#v}"
+    sing_box_base_version="${sing_box_base_version%%-*}"
     jq_version="$(jq --version | awk -F- '{print $2}')"
     coreutils_base64_version="$(base64 --version | head -n1 | awk '{print $4}')"
 
@@ -47,8 +49,8 @@ check_requirements() {
         log "Package 'sing-box' is not installed. Aborted." "error"
         exit 1
     else
-        if ! is_min_package_version "$sing_box_version" "$SB_REQUIRED_VERSION"; then
-            log "Package 'sing-box' version ($sing_box_version) is lower than the required minimum ($SB_REQUIRED_VERSION). Update sing-box: opkg update && opkg remove sing-box && opkg install sing-box. Aborted." "error"
+        if ! is_min_package_version "$sing_box_base_version" "$SB_REQUIRED_VERSION"; then
+            log "Package 'sing-box' version ($sing_box_version) is lower than the required minimum ($SB_REQUIRED_VERSION). Update sing-box / podkop-engine via install.sh. Aborted." "error"
             exit 1
         fi
 
@@ -2500,11 +2502,12 @@ check_sing_box() {
     if command -v sing-box > /dev/null 2>&1; then
         sing_box_installed=1
 
-        # Check version (must be >= 1.12.4)
+        # Check version (must be >= 1.14.0)
         local version
         version=$(sing-box version 2> /dev/null | head -n 1 | awk '{print $3}')
         version="${version#v}"
-        if [ -n "$version" ] && is_min_package_version "$version" "1.12.4"; then
+        version="${version%%-*}"
+        if [ -n "$version" ] && is_min_package_version "$version" "$SB_REQUIRED_VERSION"; then
             sing_box_version_ok=1
         fi
     fi
@@ -2789,9 +2792,9 @@ global_check() {
         fi
 
         if [ "$sing_box_version_ok" -eq 1 ]; then
-            print_global "✅ Sing-box version is compatible (newer than 1.12.4)"
+            print_global "✅ Sing-box version is compatible ($SB_REQUIRED_VERSION or newer)"
         else
-            print_global "❌ Sing-box version is not compatible (older than 1.12.4)"
+            print_global "❌ Sing-box version is not compatible (older than $SB_REQUIRED_VERSION)"
         fi
 
         if [ "$sing_box_service_exist" -eq 1 ]; then

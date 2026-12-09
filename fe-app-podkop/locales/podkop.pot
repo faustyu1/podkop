@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PODKOP\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-09 15:18+0400\n"
-"PO-Revision-Date: 2026-12-09 15:18+0400\n"
+"POT-Creation-Date: 2026-12-09 15:36+0400\n"
+"PO-Revision-Date: 2026-12-09 15:36+0400\n"
 "Last-Translator: Daniil Shashimov <faustyu@vk.com>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: \n"
@@ -382,8 +382,8 @@ msgstr ""
 #: src/podkop/tabs/diagnostic/initController.ts:274
 #: src/podkop/tabs/diagnostic/initController.ts:311
 #: src/podkop/tabs/diagnostic/initController.ts:315
+#: src/podkop/tabs/diagnostic/initController.ts:362
 #: src/podkop/tabs/diagnostic/initController.ts:366
-#: src/podkop/tabs/diagnostic/initController.ts:370
 msgid "Failed to execute!"
 msgstr ""
 
@@ -952,7 +952,7 @@ msgid "Sing-box service exist"
 msgstr ""
 
 #: src/podkop/tabs/diagnostic/checks/runSingBoxCheck.ts:67
-msgid "Sing-box version is compatible (newer than 1.12.4)"
+msgid "Sing-box version is compatible (1.14.0 or newer)"
 msgstr ""
 
 #: ../luci-app-podkop/htdocs/luci-static/resources/view/podkop/settings.js:89
@@ -1101,7 +1101,7 @@ msgstr ""
 #: src/podkop/tabs/diagnostic/initController.ts:49
 #: src/podkop/tabs/diagnostic/initController.ts:50
 #: src/podkop/tabs/diagnostic/initController.ts:51
-#: src/podkop/tabs/diagnostic/initController.ts:509
+#: src/podkop/tabs/diagnostic/initController.ts:505
 #: src/podkop/tabs/diagnostic/helpers/getPodkopVersionRow.ts:7
 msgid "unknown"
 msgstr ""

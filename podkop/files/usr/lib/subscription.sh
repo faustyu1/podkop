@@ -98,7 +98,7 @@ subscription_get_user_agent() {
         sb_ver=$(sing-box version 2> /dev/null | head -n 1 | awk '{print $3}')
         sb_ver="${sb_ver#v}"
     fi
-    [ -z "$sb_ver" ] && sb_ver="1.12.0"
+    [ -z "$sb_ver" ] && sb_ver="1.14.0"
 
     printf 'sing-box/%s\n' "$sb_ver"
 }

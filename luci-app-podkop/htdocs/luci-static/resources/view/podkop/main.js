@@ -2738,7 +2738,7 @@ async function runSingBoxCheck() {
       },
       {
         state: data.sing_box_version_ok ? "success" : "error",
-        key: _("Sing-box version is compatible (newer than 1.12.4)"),
+        key: _("Sing-box version is compatible (1.14.0 or newer)"),
         value: ""
       },
       {

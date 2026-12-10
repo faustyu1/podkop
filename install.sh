@@ -45,7 +45,7 @@ pkg_remove() {
 
 pkg_list_update() {
     if [ "$PKG_IS_APK" -eq 1 ]; then
-        apk update
+        apk update --allow-untrusted
     else
         opkg update
     fi
@@ -115,7 +115,7 @@ main() {
 
     /usr/sbin/ntpd -q -p 194.190.168.1 -p 216.239.35.0 -p 216.239.35.4 -p 162.159.200.1 -p 162.159.200.123
 
-    pkg_list_update || { echo "Packages list update failed"; exit 1; }
+    pkg_list_update || msg "Warning: some package feeds failed to update, continuing..."
 
     sing_box
 

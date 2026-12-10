@@ -64,11 +64,18 @@ pkg_install() {
 }
 
 get_pkg_arch() {
-    if [ "$PKG_IS_APK" -eq 1 ]; then
-        apk --print-arch
-    else
-        opkg print-architecture | awk '/^arch / && $2 != "all" && $2 != "noarch" {arch=$2} END {print arch}'
+    local arch=""
+    if [ -r /etc/openwrt_release ]; then
+        arch=$(sed -n "s/^DISTRIB_ARCH=['\"]*\([^'\"]*\)['\"]*$/\1/p" /etc/openwrt_release | head -n 1)
     fi
+    if [ -z "$arch" ]; then
+        if [ "$PKG_IS_APK" -eq 1 ]; then
+            arch=$(apk --print-arch)
+        else
+            arch=$(opkg print-architecture | awk '/^arch / && $2 != "all" && $2 != "noarch" {arch=$2} END {print arch}')
+        fi
+    fi
+    printf '%s\n' "$arch"
 }
 
 update_config() {
